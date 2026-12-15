@@ -1,0 +1,188 @@
+/* =========================================================
+   仕事のタスク（task.js が作る要素）の見た目
+   system/task.ks の [loadcss] で読み込む
+   ========================================================= */
+.task_root {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 9000;
+  background: rgba(6, 10, 22, 0.6);
+  font-family: "Noto Sans JP", 游ゴシック体, "Yu Gothic", YuGothic, "Hiragino Kaku Gothic Pro", メイリオ, Meiryo, sans-serif;
+  color: #fdf6e3; user-select: none;
+}
+.task_root button { font-family: inherit; }
+.task_panel {
+  position: absolute; left: 160px; top: 60px; width: 960px; height: 600px; box-sizing: border-box;
+  background: #16203a; border: 4px solid #e2c48a; border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  animation: task_in 0.25s ease-out;
+}
+@keyframes task_in { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.task_head { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 22px; border-bottom: 2px solid rgba(226, 196, 138, 0.5); }
+.task_title { font-size: 24px; font-weight: bold; color: #e2c48a; }
+.task_time { font-size: 22px; font-family: "Courier New", monospace; color: #a8e6ff; }
+.task_area { position: relative; width: 900px; height: 420px; margin: 14px auto 0; background: #0e1630; border-radius: 12px; overflow: hidden; }
+.task_msg { margin: 12px 24px 0 24px; font-size: 20px; line-height: 1.4; min-height: 28px; color: #fdf6e3; }
+.task_msg.bad { color: #ffb0b0; }
+.task_btn {
+  font-size: 20px; color: #fdf6e3; cursor: pointer; padding: 8px 22px;
+  background: linear-gradient(#34477a, #1d2a4d); border: 3px solid #e2c48a; border-radius: 12px; box-shadow: 0 4px 0 #0b1122;
+}
+.task_btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0b1122; }
+.task_btn:disabled { opacity: 0.4; cursor: default; }
+.task_skip { position: absolute; right: 18px; bottom: 14px; font-size: 16px; padding: 4px 14px; background: linear-gradient(#3a3d52, #22242f); }
+/* 「TASK CLEAR！」：パネル全体を暗くして、その真ん中に出す（下の部品と重ならないように） */
+.task_clear {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 100; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(8, 12, 26, 0.88); animation: task_clear_bg 0.25s ease-out;
+}
+.task_clear span {
+  font-size: 72px; font-weight: bold; color: #9dffb0;
+  text-shadow: 0 4px 0 #000, 0 0 18px rgba(80, 255, 140, 0.8); animation: task_clear 0.8s ease-out;
+}
+@keyframes task_clear_bg { from { opacity: 0; } to { opacity: 1; } }
+@keyframes task_clear { 0% { transform: scale(2); opacity: 0; } 35% { transform: scale(1); opacity: 1; } }
+.task_shake { animation: task_shake 0.35s; }
+@keyframes task_shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-5px); } }
+.dragging { z-index: 50; cursor: grabbing !important; filter: brightness(1.2) drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)); }
+
+/* LANケーブル */
+.task_wire_svg { position: absolute; left: 0; top: 0; width: 900px; height: 420px; pointer-events: none; }
+.task_plug, .task_port, .task_plug_base { position: absolute; width: 48px; height: 48px; border-radius: 8px; border: 3px solid #0b0f1e; box-sizing: border-box; }
+.task_plug { cursor: grab; z-index: 5; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.3); }
+.task_plug.fixed { pointer-events: none; }
+.task_plug_base { width: 40px; opacity: 0.8; }
+.task_port { background: #333; box-shadow: inset 0 0 0 8px #0b0f1e; }
+.task_port.ok { box-shadow: inset 0 0 0 4px #9dffb0; }
+
+/* 社員証 */
+.task_reader { position: absolute; left: 560px; top: 120px; width: 260px; height: 190px; background: #2a3150; border-radius: 14px; border: 3px solid #555c7a; }
+.task_reader span { position: absolute; left: 0; right: 0; top: 14px; text-align: center; color: #dde4f2; font-size: 18px; }
+.task_reader_lamp { position: absolute; right: 18px; top: 16px; width: 18px; height: 18px; border-radius: 50%; background: #555; }
+.task_reader_lamp.ok { background: #40ff80; box-shadow: 0 0 12px #40ff80; }
+.task_reader_lamp.bad { background: #ff4040; box-shadow: 0 0 12px #ff4040; }
+.task_card {
+  position: absolute; left: 120px; top: 170px; width: 220px; height: 130px; box-sizing: border-box; padding: 14px;
+  background: linear-gradient(135deg, #fdf6e3, #d8d0b8); color: #10182a; border-radius: 12px; font-size: 16px; line-height: 1.6;
+  cursor: grab; z-index: 5; border: 3px solid #10182a;
+}
+.task_card b { font-size: 22px; }
+
+/* 認証コード */
+.task_phone {
+  position: absolute; left: 70px; top: 50px; width: 220px; height: 320px; box-sizing: border-box; padding: 40px 16px;
+  background: #10141f; border: 6px solid #3a3f55; border-radius: 26px; text-align: center; line-height: 1.6;
+}
+.task_phone small { display: block; font-size: 15px; color: #dde4f2; }
+.task_phone b { display: block; font-size: 38px; letter-spacing: 4px; color: #a8e6ff; margin: 20px 0; font-family: "Courier New", monospace; }
+.task_code_screen {
+  position: absolute; left: 380px; top: 40px; width: 440px; height: 60px; line-height: 60px; text-align: center;
+  background: #000; border-radius: 10px; font-size: 36px; font-family: "Courier New", monospace; color: #40ff80;
+}
+.task_keypad { position: absolute; left: 430px; top: 120px; width: 340px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.task_key { height: 58px; font-size: 22px; color: #fdf6e3; background: #2a3a66; border: 2px solid #e2c48a; border-radius: 10px; cursor: pointer; font-family: inherit; }
+.task_key:active { background: #e2c48a; color: #10182a; }
+
+/* 宛先・ファイル・書類 */
+.task_rule { pointer-events: none; position: absolute; left: 20px; right: 20px; top: 12px; font-size: 19px; font-weight: bold; color: #ffe9a8; text-align: center; }
+.task_mailbox {
+  position: absolute; left: 370px; width: 500px; height: 84px; box-sizing: border-box;
+  background: #1d2a4d; border: 3px dashed #6a7aa8; border-radius: 12px;
+}
+.task_mailbox span { position: absolute; left: 14px; top: 22px; font-size: 26px; font-weight: bold; color: #e2c48a; }
+.task_chip, .task_file {
+  position: absolute; padding: 8px 14px; font-size: 20px; white-space: nowrap; cursor: grab; z-index: 5;
+  background: #fdf6e3; color: #10182a; border-radius: 10px; border: 3px solid #10182a; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+/* メールの札：名前を大きく、立場とアドレスは小さく。取引先は色を変える */
+.task_chip { width: 300px; box-sizing: border-box; padding: 6px 14px; line-height: 1.3; }
+.task_chip b { display: block; font-size: 21px; }
+.task_chip small { display: block; font-size: 14px; color: #4a5470; }
+.task_chip.client { background: #ffe9c8; border-color: #8a5a10; }
+.task_chip.inhouse { background: #d8ecff; border-color: #1a4a80; }
+.task_chip.fixed { pointer-events: none; width: 130px; padding: 4px 6px; text-align: center; }
+.task_chip.fixed b { font-size: 15px; white-space: normal; line-height: 1.25; }
+.task_file { width: 230px; box-sizing: border-box; white-space: normal; line-height: 1.35; transition: transform 0.2s, opacity 0.2s; }
+.task_file.gone { transform: scale(0.3); opacity: 0; }
+.task_bin {
+  position: absolute; width: 290px; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  background: #1d2a4d; border: 3px dashed #6a7aa8; border-radius: 14px; font-size: 22px; font-weight: bold; color: #e2c48a;
+}
+.task_bin.trash { border-color: #a86a6a; color: #ffb0b0; }
+.task_bin.shred { border-color: #a86a6a; color: #ffb0b0; background: repeating-linear-gradient(90deg, #1d2a4d 0 12px, #26345c 12px 16px); }
+
+/* アップデート */
+.task_pcgrid { position: absolute; left: 30px; top: 20px; width: 840px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; }
+.task_pc {
+  position: relative; height: 92px; background: #2a3150; border: 2px solid #555c7a; border-radius: 8px; overflow: hidden; cursor: pointer;
+}
+.task_pc i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #3a7ae0; }
+.task_pc span { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-size: 15px; font-weight: bold; text-shadow: 0 1px 2px #000; }
+.task_pc.done { border-color: #40ff80; }
+.task_pc.done i { background: #2fa860; }
+.task_pc.fail { border-color: #ff4040; animation: task_blink 0.6s infinite; }
+.task_pc.fail i { background: #c02020; }
+@keyframes task_blink { 50% { background: #5a1a1a; } }
+.task_start { position: absolute; left: 380px; top: 350px; width: 140px; }
+
+/* ログ */
+.task_logbox { position: absolute; left: 30px; top: 20px; width: 840px; height: 380px; overflow: hidden; background: #000; border-radius: 10px; }
+.task_loglist { padding: 10px 14px; }
+.task_logline { font-family: "Courier New", monospace; font-size: 19px; line-height: 34px; color: #dde4f2; cursor: pointer; white-space: nowrap; }
+.task_logline:hover { background: rgba(255, 255, 255, 0.08); }
+.task_logline.err { color: #ff7a7a; font-weight: bold; }
+.task_logline.found { background: rgba(64, 255, 128, 0.25); color: #9dffb0; }
+
+/* コーヒー */
+.task_machine {
+  position: absolute; left: 230px; top: 40px; width: 440px; height: 340px; box-sizing: border-box; padding-top: 70px;
+  background: linear-gradient(#5a3a2a, #3a2418); border: 4px solid #2a1810; border-radius: 20px; text-align: center;
+}
+.task_machine span { position: absolute; left: 0; right: 0; top: 18px; color: #ffe9a8; font-size: 20px; font-weight: bold; }
+.task_cbtn {
+  width: 120px; height: 70px; margin: 8px; font-size: 20px; color: #fdf6e3; cursor: pointer; font-family: inherit;
+  background: #7a5a3a; border: 3px solid #2a1810; border-radius: 14px;
+}
+.task_cbtn.lit { background: #ffe060; color: #3a2418; box-shadow: 0 0 18px #ffe060; }
+.task_send { position: absolute; right: 30px; bottom: 16px; width: 160px; }
+
+/* ---- 12/14 に足したタスク ---- */
+/* 部品をはめる */
+.task_board { position: absolute; left: 330px; top: 20px; width: 470px; height: 260px; background: #1f5a3a; border: 4px solid #0b2a18; border-radius: 12px; box-sizing: border-box; }
+.task_board > span { position: absolute; right: 12px; bottom: 6px; font-size: 15px; color: #bfe8c8; }
+.task_slot { position: absolute; box-sizing: border-box; border: 3px dashed #bfe8c8; border-radius: 10px; color: #e8fff0; font-size: 17px; font-weight: bold; text-align: center; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+.task_slot small { font-size: 14px; font-weight: normal; }
+.task_slot.ok, .task_bin.ok { border-style: solid; border-color: #9dffb0; background: rgba(157, 255, 176, 0.15); }
+.task_part { width: 230px; }
+/* 黒い画面 */
+.task_term_goal { position: absolute; left: 30px; top: 14px; right: 30px; font-size: 20px; color: #ffe9a8; }
+.task_term_goal b { color: #fdf6e3; }
+.task_term { position: absolute; left: 30px; top: 56px; width: 840px; height: 344px; box-sizing: border-box; padding: 14px 18px; background: #000; border-radius: 10px; font-family: "Courier New", monospace; font-size: 22px; color: #dde4f2; cursor: text; overflow: hidden; }
+.task_term_line { line-height: 34px; white-space: pre; }
+.task_term_line.bad { color: #ff7a7a; } .task_term_line.good { color: #9dffb0; }
+.task_term_row { display: flex; line-height: 34px; }
+.task_term_prompt { color: #9dffb0; white-space: pre; }
+.task_term_input { flex: 1; background: transparent; border: none; outline: none; color: #fdf6e3; font: inherit; caret-color: #9dffb0; }
+/* あやしいメール */
+.task_mail { position: absolute; left: 40px; top: 20px; width: 820px; height: 380px; box-sizing: border-box; padding: 14px 22px; background: #fdf6e3; color: #10182a; border-radius: 10px; border: 3px solid #10182a; }
+.task_mail_subject { font-size: 22px; font-weight: bold; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 2px solid #c8bfa4; }
+.task_mail_part { font-size: 19px; line-height: 1.5; padding: 5px 8px; margin: 3px 0; border-radius: 8px; cursor: pointer; }
+.task_mail_part:hover { background: rgba(58, 122, 224, 0.12); }
+.task_mail_part.found { background: rgba(224, 72, 72, 0.2); outline: 3px solid #e04848; }
+.task_mail_part u { text-decoration-color: #e04848; }
+/* 強いパスワード */
+.task_pw { position: absolute; left: 60px; top: 40px; width: 780px; }
+.task_pw_input { width: 100%; box-sizing: border-box; font-size: 30px; padding: 10px 16px; font-family: "Courier New", monospace; background: #000; color: #fdf6e3; border: 3px solid #e2c48a; border-radius: 10px; outline: none; }
+.task_pw_meter { height: 14px; margin-top: 10px; background: #2a3150; border-radius: 7px; overflow: hidden; }
+.task_pw_meter i { display: block; height: 100%; width: 0; background: #e0a040; transition: width 0.2s; }
+.task_pw_meter i.full { background: #40d070; }
+.task_pw_rules { position: absolute; left: 60px; top: 150px; width: 560px; }
+.task_pw_rule { font-size: 21px; line-height: 40px; color: #c8cfe0; }
+.task_pw_rule.ok { color: #9dffb0; }
+.task_pw_ok { position: absolute; right: 70px; top: 330px; width: 160px; }
+/* 監視のグラフ */
+.task_chart { position: absolute; left: 30px; top: 20px; width: 840px; height: 310px; background: #000; border-radius: 10px; overflow: hidden; }
+.task_chart i { position: absolute; bottom: 0; width: 12px; background: #3a7ae0; }
+.task_chart i.over { background: #ff5050; }
+.task_chart_line { position: absolute; left: 0; right: 0; bottom: 240px; border-top: 3px dashed #ff5050; z-index: 2; }
+.task_chart_line span { position: absolute; right: 8px; top: -26px; color: #ff8080; font-size: 18px; font-weight: bold; }
+.task_alarm { position: absolute; left: 350px; top: 344px; width: 200px; background: linear-gradient(#a83a3a, #6a1d1d); }
